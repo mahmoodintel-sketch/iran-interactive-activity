@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1e5a7a">
+    <title>نشاط تفاعلي - الجمهورية الإسلامية الإيرانية</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Tajawal', -apple-system, 'Segoe UI', Roboto, system-ui, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: linear-gradient(145deg, #1e5a7a 0%, #0a2f44 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .app-container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(255,255,240,0.95);
+            border-radius: 64px 48px 64px 48px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        /* الهيدر مع الشعارات الجانبية */
+        .header-with-logos {
+            background: #ffd966;
+            padding: 20px 25px;
+            text-align: center;
+            border-bottom: 5px solid #b4652a;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+        .logo-side {
+            width: 80px;
+            height: 80px;
+            background: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        .logo-side img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        .logo-side span {
+            font-size: 2.5rem;
+        }
+        .logo-side:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .logo-side:active {
+            transform: scale(0.98);
+        }
+        .edit-logo-hint {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: #2c7a4d;
+            color: white;
+            font-size: 0.7rem;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .logo-side:hover .edit-logo-hint {
+            opacity: 0.9;
+        }
+        .header-content {
+            flex: 1;
+        }
+        .header-content h1 {
+            margin: 0;
+            font-size: clamp(1rem, 5vw, 1.6rem);
+            color: #3b2a1f;
+        }
+        .header-content h3 {
+            margin: 8px 0 0;
+            font-size: clamp(0.8rem, 4vw, 1.1rem);
+            color: #5a3a1a;
+        }
+        .school-name {
+            background: #ffe0a3;
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 40px;
+            font-weight: bold;
+            margin-top: 8px;
+            font-size: 0.9rem;
+        }
+        
+        /* نافذة منبثقة لتعديل الشعار */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background: white;
+            border-radius: 30px;
+            padding: 25px;
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+            direction: rtl;
+            animation: modalSlideIn 0.3s ease;
+        }
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .modal-content h3 {
+            color: #2c7a4d;
+            margin-bottom: 20px;
+        }
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 30px;
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+        .modal-content input:focus {
+            outline: none;
+            border-color: #2c7a4d;
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .modal-buttons button {
+            flex: 1;
+            padding: 10px;
+            font-size: 1rem;
+        }
+        .btn-cancel {
+            background: #6c757d;
+        }
+        .btn-save {
+            background: #2c7a4d;
+        }
+        .image-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 10px auto;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .option-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        .option-btn {
+            flex: 1;
+            background: #e9ecef;
+            color: #333;
+            padding: 10px;
+            font-size: 0.9rem;
+        }
+        .option-btn.active {
+            background: #2c7a4d;
+            color: white;
+        }
+        
+        @media (max-width: 550px) {
+            .logo-side {
+                width: 55px;
+                height: 55px;
+            }
+            .logo-side span {
+                font-size: 1.8rem;
+            }
+            .header-with-logos {
+                padding: 12px 15px;
+            }
+        }
+        
+        .screen {
+            padding: 20px 25px;
+        }
+        .hidden { display: none; }
+        .input-group { margin-bottom: 18px; }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 6px;
+            color: #1f3e48;
+        }
+        input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 30px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+            background: white;
+            -webkit-appearance: none;
+        }
+        button {
+            background: #2c7a4d;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            touch-action: manipulation;
+            transition: transform 0.1s, opacity 0.3s;
+        }
+        button:active { transform: scale(0.97); }
+        button:disabled { opacity: 0.6; transform: none; cursor: not-allowed; }
+        .quiz-question {
+            background: #fef9e6;
+            border-radius: 32px;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-right: 6px solid #ffaa33;
+            position: relative;
+        }
+        .question-text { 
+            font-weight: bold; 
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.05rem;
+        }
+        .feedback-icon {
+            font-size: 1.2rem;
+            animation: bounce 0.5s ease;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+        .options { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+        .option {
+            background: #eef2f3;
+            padding: 12px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            text-align: center;
+            flex: 1;
+            min-width: 100px;
+            transition: all 0.2s;
+        }
+        .option.selected { background: #2c7a4d; color: white; transform: scale(0.98); }
+        .option.correct-feedback {
+            animation: correctPulse 0.6s ease;
+        }
+        @keyframes correctPulse {
+            0%, 100% { background: #eef2f3; }
+            50% { background: #4caf50; color: white; transform: scale(1.02); }
+        }
+        .sort-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .sort-item {
+            background: #eef2f3;
+            padding: 12px 15px;
+            border-radius: 50px;
+            cursor: grab;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid #b9c8d4;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .sort-item:active { cursor: grabbing; }
+        .sort-item.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+        .sort-item.drag-over {
+            border: 2px dashed #2c7a4d;
+            background: #e8f5e9;
+        }
+        .reset-sort-btn {
+            background: #ffaa33;
+            color: #3b2a1f;
+            margin-top: 10px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            width: auto;
+            display: inline-block;
+        }
+        .submit-btn { background: #f4a261; margin: 15px 0; }
+        .feedback {
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin: 15px 0;
+            padding: 10px;
+            background: #e9ecef;
+            border-radius: 60px;
+        }
+        .admin-panel {
+            background: #2d3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 40px;
+            margin-top: 20px;
+        }
+        .small-btn { background: #f4a261; margin-top: 5px; font-size: 0.9rem; padding: 10px; }
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 20px;
+            height: 12px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        .progress-fill { background: #2c7a4d; height: 100%; width: 0%; transition: width 0.3s; }
+        .timer-box {
+            background: #2c3e50;
+            color: #f1c40f;
+            padding: 5px 12px;
+            border-radius: 30px;
+            font-family: monospace;
+            font-size: 1.2rem;
+            font-weight: bold;
+            direction: ltr;
+        }
+        .sort-handle {
+            cursor: grab;
+            font-size: 1.3rem;
+            opacity: 0.6;
+        }
+        .leaderboard-wrapper {
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            min-width: 500px;
+        }
+        th, td { 
+            padding: 12px 8px; 
+            text-align: center; 
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #ffd966;
+            color: #3b2a1f;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-group button {
+            flex: 1;
+            min-width: 120px;
+        }
+        .confirmation-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2c7a4d;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: bold;
+            z-index: 1000;
+            animation: slideUp 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+        @media (max-width: 650px) {
+            .options { flex-direction: column; }
+            .screen { padding: 15px; }
+            .btn-group button { min-width: 100px; }
+        }
+        
+        /* شارة الحماية - بدون عرض الرقم السري */
+        .security-badge {
+            background: #ffaa33;
+            color: #3b2a1f;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- الهيدر مع الشعارات الجانبية -->
+    <div class="header-with-logos">
+        <div class="logo-side" id="logoRight" onclick="requestPasswordAndOpenEditor('right')">
+            <span id="logoRightContent">🇴🇲</span>
+            <span class="edit-logo-hint">✏️</span>
+        </div>
+        <div class="header-content">
+            <h1>📘 نشاط تفاعلي لدرس الجمهورية الإسلامية الإيرانية</h1>
+            <h3>إعداد الأستاذ محمود البلوشي</h3>
+            <div class="school-name">🏫 مدرسة الخوير للتعليم الأساسي (5 - 9)</div>
+        </div>
+        <div class="logo-side" id="logoLeft" onclick="requestPasswordAndOpenEditor('left')">
+            <span id="logoLeftContent">📚</span>
+            <span class="edit-logo-hint">✏️</span>
+        </div>
+    </div>
+
+    <!-- شاشة تسجيل الدخول -->
+    <div id="mainScreen" class="screen">
+        <div class="input-group">
+            <label>👤 اسم الطالب:</label>
+            <input type="text" id="studentName" placeholder="مثال: أحمد خالد">
+        </div>
+        <div class="input-group">
+            <label>🏫 الشعبة:</label>
+            <input type="text" id="studentClass" placeholder="مثال: 9/1">
+        </div>
+        <button id="startQuizBtn">🚀 ابدأ النشاط التفاعلي</button>
+        <hr>
+        <div class="admin-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <span style="font-weight: bold;">🔐 لوحة التحكم (للمعلم فقط)</span>
+                <span class="security-badge">🔒 يتطلب صلاحية المعلم</span>
+            </div>
+            <button id="teacherDashboardBtn" class="small-btn">📊 لوحة ترتيب الطلبة</button>
+            <button id="exportResultsBtn" class="small-btn" style="background:#6c757d; margin-top:8px;">💾 تصدير النتائج كملف</button>
+            <button id="clearAllDataBtn" class="small-btn" style="background:#a03e2c; margin-top:8px;">🗑️ مسح جميع البيانات</button>
+            <button id="manageLogosBtn" class="small-btn" style="background:#ffaa33; color:#3b2a1f; margin-top:8px;">🎨 إدارة الشعارات</button>
+        </div>
+    </div>
+
+    <!-- شاشة الاختبار -->
+    <div id="quizScreen" class="screen hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background:#f1dbb2; border-radius: 30px; padding: 8px 15px; margin-bottom: 20px;">
+            <span>📛 <span id="displayName"></span> | 📖 <span id="displaySection"></span></span>
+            <div class="timer-box">⏱️ <span id="timerDisplay">00:00</span></div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div id="questionsContainer"></div>
+        <button id="submitQuizBtn" class="submit-btn">✅ تأكيد الإجابات وإنهاء النشاط</button>
+        <div id="quizFeedback" class="feedback"></div>
+        <button id="backToMainBtn" class="small-btn" style="background:#6c757d;">🔙 الخروج للشاشة الرئيسية</button>
+    </div>
+
+    <!-- شاشة لوحة المتصدرين (المعلم) -->
+    <div id="leaderboardScreen" class="screen hidden">
+        <h2>📋 لوحة ترتيب الطلبة (حسب النقاط > السرعة)</h2>
+        <div class="leaderboard-wrapper">
+            <div id="leaderboardList"></div>
+        </div>
+        <div class="btn-group">
+            <button id="closeLeaderboardBtn" class="small-btn">✖ إغلاق</button>
+            <button id="resetLeaderboardBtn" class="small-btn" style="background:#a03e2c;">⚠️ إعادة تعيين جميع الدرجات</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    //                       الأسئلة والإجابات
+    // ============================================================
+
+    const QUESTIONS_LIST = [
+        {
+            id: 1,
+            text: "1- عاصمة إيران:",
+            type: "mcq",
+            options: ["طهران", "أصفهان", "شيراز", "مشهد"],
+            correct: "طهران"
+        },
+        {
+            id: 2,
+            text: "2- اللغة الرسمية في إيران:",
+            type: "mcq",
+            options: ["الفارسية", "العربية", "الإنجليزية", "الأوردية"],
+            correct: "الفارسية"
+        },
+        {
+            id: 3,
+            text: "3- العام الذي استخدم فيه اسم إيران رسمياً:",
+            type: "mcq",
+            options: ["1932", "1933", "1934", "1935"],
+            correct: "1934"
+        },
+        {
+            id: 4,
+            text: "4- الحضارة التي أخذت منها الحضارة الفارسية بناء السفن:",
+            type: "mcq",
+            options: ["الفينيقية", "المصرية", "اليونانية", "بلاد الرافدين"],
+            correct: "الفينيقية"
+        },
+        {
+            id: 5,
+            text: "5- البضاعة التي استوردتها الحضارة الفارسية من الصين:",
+            type: "mcq",
+            options: ["الحرير", "البهارات", "الحديد", "اللؤلؤ"],
+            correct: "الحرير"
+        },
+        {
+            id: 6,
+            text: "6- العملة الرسمية في إيران:",
+            type: "mcq",
+            options: ["الريال", "الدينار", "الدرهم", "الليرة"],
+            correct: "الريال"
+        },
+        {
+            id: 7,
+            text: "7- رتب الأحداث التاريخية من الأقدم إلى الأحدث:",
+            type: "sort",
+            items: [
+                { name: "قيام الدولة الساسانية", correctOrder: 1 },
+                { name: "تعرضت إيران لغزو المغول", correctOrder: 2 },
+                { name: "تولى الشاه محمد رضا بهلوي السلطة", correctOrder: 3 },
+                { name: "إنشاء الجمهورية الإسلامية الإيرانية", correctOrder: 4 }
+            ]
+        }
+    ];
+
+    // الرقم السري (خاص بالمعلم فقط - لا يظهر في أي مكان)
+    const SECRET_CODE = "1234";
+    
+    // دالة التحقق من الرقم السري (بدون عرض الرقم)
+    function verifyPassword(actionName) {
+        const password = prompt(`🔐 ${actionName}\nالرجاء إدخال الرقم السري للمعلم:`);
+        if (password !== SECRET_CODE) {
+            if (password !== null) showToast("❌ الرقم السري غير صحيح! العملية ملغاة.", true);
+            return false;
+        }
+        return true;
+    }
+    
+    // دالة طلب الرقم السري وفتح محرر الشعارات
+    function requestPasswordAndOpenEditor(side) {
+        if (!verifyPassword("تعديل الشعار")) return;
+        openLogoEditor(side);
+    }
+
+    // تحميل وحفظ الشعارات من localStorage
+    let logoRightType = "emoji";
+    let logoRightValue = "🇴🇲";
+    let logoRightImage = null;
+    
+    let logoLeftType = "emoji";
+    let logoLeftValue = "📚";
+    let logoLeftImage = null;
+    
+    function loadLogos() {
+        const savedRightType = localStorage.getItem("logo_right_type");
+        const savedRightValue = localStorage.getItem("logo_right_value");
+        const savedRightImage = localStorage.getItem("logo_right_image");
+        const savedLeftType = localStorage.getItem("logo_left_type");
+        const savedLeftValue = localStorage.getItem("logo_left_value");
+        const savedLeftImage = localStorage.getItem("logo_left_image");
+        
+        if (savedRightType) logoRightType = savedRightType;
+        if (savedRightValue) logoRightValue = savedRightValue;
+        if (savedRightImage) logoRightImage = savedRightImage;
+        if (savedLeftType) logoLeftType = savedLeftType;
+        if (savedLeftValue) logoLeftValue = savedLeftValue;
+        if (savedLeftImage) logoLeftImage = savedLeftImage;
+        
+        updateLogosDisplay();
+    }
+    
+    function saveLogos() {
+        localStorage.setItem("logo_right_type", logoRightType);
+        localStorage.setItem("logo_right_value", logoRightValue);
+        if (logoRightImage) localStorage.setItem("logo_right_image", logoRightImage);
+        else localStorage.removeItem("logo_right_image");
+        
+        localStorage.setItem("logo_left_type", logoLeftType);
+        localStorage.setItem("logo_left_value", logoLeftValue);
+        if (logoLeftImage) localStorage.setItem("logo_left_image", logoLeftImage);
+        else localStorage.removeItem("logo_left_image");
+    }
+    
+    function updateLogosDisplay() {
+        const rightContainer = document.getElementById('logoRight');
+        const leftContainer = document.getElementById('logoLeft');
+        
+        if (logoRightType === "emoji") {
+            rightContainer.innerHTML = `<span id="logoRightContent">${logoRightValue}</span><span class="edit-logo-hint">✏️</span>`;
+        } else if (logoRightType === "image" && logoRightImage) {
+            rightContainer.innerHTML = `<img src="${logoRightImage}" alt="شعار"><span class="edit-logo-hint">✏️</span>`;
+        }
+        
+        if (logoLeftType === "emoji") {
+            leftContainer.innerHTML = `<span id="logoLeftContent">${logoLeftValue}</span><span class="edit-logo-hint">✏️</span>`;
+        } else if (logoLeftType === "image" && logoLeftImage) {
+            leftContainer.innerHTML = `<img src="${logoLeftImage}" alt="شعار"><span class="edit-logo-hint">✏️</span>`;
+        }
+    }
+    
+    function imageToBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+    
+    async function openLogoEditor(side) {
+        const currentType = side === 'right' ? logoRightType : logoLeftType;
+        const currentValue = side === 'right' ? logoRightValue : logoLeftValue;
+        
+        const modal = document.createElement('div');
+        modal.className = 'modal-overlay';
+        modal.innerHTML = `
+            <div class="modal-content">
+                <h3>✏️ تعديل الشعار ${side === 'right' ? 'الأيمن' : 'الأيسر'}</h3>
+                <div class="image-preview" id="preview">
+                    ${currentType === 'emoji' ? `<span style="font-size:3rem;">${currentValue}</span>` : `<img src="${currentValue}" alt="الشعار الحالي">`}
+                </div>
+                <div class="option-buttons">
+                    <button class="option-btn ${currentType === 'emoji' ? 'active' : ''}" onclick="window.selectType('emoji')">😊 رمز تعبيري</button>
+                    <button class="option-btn ${currentType === 'image' ? 'active' : ''}" onclick="window.selectType('image')">🖼️ صورة من الجهاز</button>
+                </div>
+                <div id="emojiInputDiv" style="${currentType === 'image' ? 'display:none;' : ''}">
+                    <input type="text" id="emojiValue" placeholder="أدخل رمزاً تعبيرياً (مثال: 🇴🇲 أو 📚)" value="${currentType === 'emoji' ? currentValue : ''}">
+                </div>
+                <div id="imageInputDiv" style="${currentType === 'emoji' ? 'display:none;' : ''}">
+                    <input type="file" id="imageFile" accept="image/*" style="padding: 8px;">
+                    <small style="display:block; color:#666; margin-top:5px;">يمكنك رفع صور بصيغة PNG, JPG, GIF (حد أقصى 2MB)</small>
+                </div>
+                <div class="modal-buttons">
+                    <button class="btn-cancel" onclick="window.closeModal()">إلغاء</button>
+                    <button class="btn-save" onclick="window.saveLogo('${side}')">حفظ</button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(modal);
+        
+        window.currentSide = side;
+        window.selectedType = currentType;
+        
+        window.selectType = (type) => {
+            window.selectedType = type;
+            document.querySelectorAll('.option-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (type === 'emoji') {
+                document.getElementById('emojiInputDiv').style.display = 'block';
+                document.getElementById('imageInputDiv').style.display = 'none';
+            } else {
+                document.getElementById('emojiInputDiv').style.display = 'none';
+                document.getElementById('imageInputDiv').style.display = 'block';
+            }
+        };
+        
+        window.closeModal = () => {
+            modal.remove();
+        };
+        
+        window.saveLogo = async (side) => {
+            const type = window.selectedType;
+            
+            if (type === 'emoji') {
+                const emojiValue = document.getElementById('emojiValue').value.trim();
+                if (!emojiValue) {
+                    showToast("الرجاء إدخال رمز تعبيري!", true);
+                    return;
+                }
+                
+                if (side === 'right') {
+                    logoRightType = "emoji";
+                    logoRightValue = emojiValue;
+                    logoRightImage = null;
+                } else {
+                    logoLeftType = "emoji";
+                    logoLeftValue = emojiValue;
+                    logoLeftImage = null;
+                }
+                showToast(`✅ تم تغيير الشعار ${side === 'right' ? 'الأيمن' : 'الأيسر'} إلى ${emojiValue}`);
+            } 
+            else if (type === 'image') {
+                const fileInput = document.getElementById('imageFile');
+                const file = fileInput.files[0];
+                if (!file) {
+                    showToast("الرجاء اختيار صورة!", true);
+                    return;
+                }
+                
+                if (file.size > 2 * 1024 * 1024) {
+                    showToast("حجم الصورة كبير جداً! الحد الأقصى 2 ميجابايت", true);
+                    return;
+                }
+                
+                const base64 = await imageToBase64(file);
+                
+                if (side === 'right') {
+                    logoRightType = "image";
+                    logoRightValue = base64;
+                    logoRightImage = base64;
+                } else {
+                    logoLeftType = "image";
+                    logoLeftValue = base64;
+                    logoLeftImage = base64;
+                }
+                showToast(`✅ تم تغيير الشعار ${side === 'right' ? 'الأيمن' : 'الأيسر'} إلى صورة جديدة`);
+            }
+            
+            saveLogos();
+            updateLogosDisplay();
+            modal.remove();
+        };
+    }
+    
+    function manageLogosWithPassword() {
+        if (!verifyPassword("إدارة الشعارات")) return;
+        
+        const choice = prompt("🎨 إدارة الشعارات:\n\n1️⃣ - تغيير الشعار الأيمن\n2️⃣ - تغيير الشعار الأيسر\n3️⃣ - إعادة ضبط الشعارات الأصلية\n\nأدخل الرقم (1 أو 2 أو 3):");
+        
+        if (choice === "1") {
+            openLogoEditor('right');
+        } else if (choice === "2") {
+            openLogoEditor('left');
+        } else if (choice === "3") {
+            if (confirm("⚠️ هل أنت متأكد من إعادة ضبط الشعارات إلى القيم الأصلية؟")) {
+                logoRightType = "emoji";
+                logoRightValue = "🇴🇲";
+                logoRightImage = null;
+                logoLeftType = "emoji";
+                logoLeftValue = "📚";
+                logoLeftImage = null;
+                saveLogos();
+                updateLogosDisplay();
+                showToast("✅ تم إعادة ضبط الشعارات إلى الأصلية!");
+            }
+        } else if (choice !== null) {
+            showToast("خيار غير صحيح!", true);
+        }
+    }
+
+    function shuffleArray(arr) {
+        const shuffled = [...arr];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled;
+    }
+
+    function shuffleQuestionsOptions() {
+        return QUESTIONS_LIST.map(q => {
+            if (q.type === "mcq") {
+                const newQ = { ...q, userAnswer: null };
+                newQ.shuffledOptions = shuffleArray(q.options);
+                return newQ;
+            } else if (q.type === "sort") {
+                const newQ = { ...q, userOrder: null };
+                return newQ;
+            }
+            return { ...q };
+        });
+    }
+
+    let quizQuestions = [];
+    let studentsResults = [];
+    
+    function loadStorage() {
+        const stored = localStorage.getItem("iran_quiz_advanced");
+        if(stored) studentsResults = JSON.parse(stored);
+        else studentsResults = [];
+    }
+    function saveStorage() { 
+        localStorage.setItem("iran_quiz_advanced", JSON.stringify(studentsResults)); 
+    }
+    loadStorage();
+
+    function showToast(message, isError = false) {
+        const toast = document.createElement('div');
+        toast.className = 'confirmation-toast';
+        toast.style.background = isError ? '#dc3545' : '#2c7a4d';
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    let currentStudent = { name: "", section: "" };
+    let startTime = null;
+    let timerInterval = null;
+    let quizActive = false;
+
+    const mainScreen = document.getElementById('mainScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const leaderboardScreen = document.getElementById('leaderboardScreen');
+    const startBtn = document.getElementById('startQuizBtn');
+    const teacherBtn = document.getElementById('teacherDashboardBtn');
+    const exportBtn = document.getElementById('exportResultsBtn');
+    const clearDataBtn = document.getElementById('clearAllDataBtn');
+    const manageLogosBtn = document.getElementById('manageLogosBtn');
+    const submitQuiz = document.getElementById('submitQuizBtn');
+    const backToMain = document.getElementById('backToMainBtn');
+    const closeLeaderboard = document.getElementById('closeLeaderboardBtn');
+    const resetLeaderboardBtn = document.getElementById('resetLeaderboardBtn');
+    const questionsContainer = document.getElementById('questionsContainer');
+    const displayNameSpan = document.getElementById('displayName');
+    const displaySectionSpan = document.getElementById('displaySection');
+    const quizFeedbackDiv = document.getElementById('quizFeedback');
+    const progressFill = document.getElementById('progressFill');
+    const timerDisplay = document.getElementById('timerDisplay');
+
+    window.requestPasswordAndOpenEditor = requestPasswordAndOpenEditor;
+    manageLogosBtn.addEventListener('click', manageLogosWithPassword);
+
+    function showQuestionFeedback(questionDiv, isCorrect) {
+        const feedbackSpan = document.createElement('span');
+        feedbackSpan.className = 'feedback-icon';
+        feedbackSpan.innerHTML = isCorrect ? '⭐🌟 أحسنت!' : '📖 حاول مرة أخرى';
+        feedbackSpan.style.marginRight = '10px';
+        feedbackSpan.style.fontSize = '0.9rem';
+        
+        const questionTextDiv = questionDiv.querySelector('.question-text');
+        const existingFeedback = questionTextDiv.querySelector('.feedback-icon');
+        if(existingFeedback) existingFeedback.remove();
+        
+        questionTextDiv.appendChild(feedbackSpan);
+        
+        if(isCorrect) {
+            const selectedOption = questionDiv.querySelector('.option.selected');
+            if(selectedOption) {
+                selectedOption.classList.add('correct-feedback');
+                setTimeout(() => selectedOption.classList.remove('correct-feedback'), 600);
+            }
+        }
+        
+        setTimeout(() => {
+            if(feedbackSpan) feedbackSpan.remove();
+        }, 1500);
+    }
+
+    function updateProgress() {
+        let answered = 0;
+        for(let q of quizQuestions) {
+            if(q.type === 'mcq' && q.userAnswer) answered++;
+            else if(q.type === 'sort' && q.userOrder && q.userOrder.length === q.items.length) {
+                answered++;
+            }
+        }
+        const percent = (answered / quizQuestions.length) * 100;
+        progressFill.style.width = percent + '%';
+    }
+
+    function checkMcqAnswer(question, selectedAnswer, optionElement, questionDiv) {
+        const isCorrect = (selectedAnswer === question.correct);
+        question.userAnswer = selectedAnswer;
+        
+        showQuestionFeedback(questionDiv, isCorrect);
+        
+        questionDiv.querySelectorAll('.option').forEach(opt => {
+            opt.classList.remove('selected');
+        });
+        optionElement.classList.add('selected');
+        
+        updateProgress();
+    }
+
+    function checkSortOrder(sortQuestion) {
+        if(!sortQuestion.userOrder) return false;
+        let allCorrect = true;
+        for(let i=0; i<sortQuestion.userOrder.length; i++) {
+            const item = sortQuestion.items.find(it => it.name === sortQuestion.userOrder[i]);
+            if(!item || item.correctOrder !== i+1) {
+                allCorrect = false;
+                break;
+            }
+        }
+        return allCorrect;
+    }
+
+    function setupDragAndDrop(sortContainer, sortQuestion, updateSortUI) {
+        let draggedItem = null;
+        
+        const refreshDragEvents = () => {
+            const items = sortContainer.querySelectorAll('.sort-item:not(.reset-sort-btn)');
+            
+            items.forEach(item => {
+                const newItem = item.cloneNode(true);
+                if(item.parentNode) item.parentNode.replaceChild(newItem, item);
+                
+                newItem.setAttribute('draggable', 'true');
+                
+                newItem.addEventListener('dragstart', (e) => {
+                    draggedItem = newItem;
+                    newItem.classList.add('dragging');
+                    e.dataTransfer.setData('text/plain', newItem.getAttribute('data-name'));
+                    e.dataTransfer.effectAllowed = 'move';
+                });
+                
+                newItem.addEventListener('dragend', () => {
+                    newItem.classList.remove('dragging');
+                    draggedItem = null;
+                    sortContainer.querySelectorAll('.sort-item').forEach(i => i.classList.remove('drag-over'));
+                });
+                
+                newItem.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                });
+                
+                newItem.addEventListener('dragenter', (e) => {
+                    e.preventDefault();
+                    if(newItem !== draggedItem) newItem.classList.add('drag-over');
+                });
+                
+                newItem.addEventListener('dragleave', () => newItem.classList.remove('drag-over'));
+                
+                newItem.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    newItem.classList.remove('drag-over');
+                    const draggedName = e.dataTransfer.getData('text/plain');
+                    const targetName = newItem.getAttribute('data-name');
+                    if(draggedName && targetName && draggedName !== targetName) {
+                        const oldIndex = sortQuestion.userOrder.indexOf(draggedName);
+                        const newIndex = sortQuestion.userOrder.indexOf(targetName);
+                        if(oldIndex !== -1 && newIndex !== -1) {
+                            sortQuestion.userOrder.splice(oldIndex, 1);
+                            sortQuestion.userOrder.splice(newIndex, 0, draggedName);
+                            updateSortUI();
+                            updateProgress();
+                            
+                            if(checkSortOrder(sortQuestion)) {
+                                const questionDiv = sortContainer.closest('.quiz-question');
+                                showQuestionFeedback(questionDiv, true);
+                            }
+                        }
+                    }
+                });
+                
+                newItem.addEventListener('touchstart', (e) => {
+                    draggedItem = newItem;
+                    e.preventDefault();
+                });
+                
+                newItem.addEventListener('touchmove', (e) => {
+                    if(!draggedItem) return;
+                    e.preventDefault();
+                    const touch = e.touches[0];
+                    const elemUnderTouch = document.elementsFromPoint(touch.clientX, touch.clientY);
+                    let targetItem = null;
+                    for(let el of elemUnderTouch) {
+                        if(el.classList && el.classList.contains('sort-item') && el !== draggedItem && !el.classList.contains('reset-sort-btn')) {
+                            targetItem = el;
+                            break;
+                        }
+                    }
+                    if(targetItem) {
+                        const draggedName = draggedItem.getAttribute('data-name');
+                        const targetName = targetItem.getAttribute('data-name');
+                        const oldIndex = sortQuestion.userOrder.indexOf(draggedName);
+                        const newIndex = sortQuestion.userOrder.indexOf(targetName);
+                        if(oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
+                            sortQuestion.userOrder.splice(oldIndex, 1);
+                            sortQuestion.userOrder.splice(newIndex, 0, draggedName);
+                            updateSortUI();
+                            updateProgress();
+                        }
+                    }
+                });
+                
+                newItem.addEventListener('touchend', () => {
+                    draggedItem = null;
+                });
+            });
+        };
+        
+        refreshDragEvents();
+    }
+
+    function renderQuiz() {
+        questionsContainer.innerHTML = '';
+        quizQuestions.forEach(q => {
+            const qDiv = document.createElement('div'); 
+            qDiv.classList.add('quiz-question');
+            
+            const qText = document.createElement('div'); 
+            qText.classList.add('question-text'); 
+            qText.innerHTML = q.text;
+            qDiv.appendChild(qText);
+            
+            if(q.type === 'mcq') {
+                const optsDiv = document.createElement('div'); 
+                optsDiv.classList.add('options');
+                const optionsToShow = q.shuffledOptions || q.options;
+                optionsToShow.forEach(opt => {
+                    const optSpan = document.createElement('div'); 
+                    optSpan.classList.add('option'); 
+                    optSpan.innerText = opt;
+                    if(q.userAnswer === opt) optSpan.classList.add('selected');
+                    
+                    optSpan.addEventListener('click', () => {
+                        if(quizActive) checkMcqAnswer(q, opt, optSpan, qDiv);
+                    });
+                    optsDiv.appendChild(optSpan);
+                });
+                qDiv.appendChild(optsDiv);
+            } 
+            else if(q.type === 'sort') {
+                const sortContainer = document.createElement('div'); 
+                sortContainer.classList.add('sort-options');
+                
+                const updateSortUI = () => {
+                    const itemsContainer = document.createElement('div');
+                    itemsContainer.classList.add('sort-items-container');
+                    
+                    q.userOrder.forEach((itemName, idx) => {
+                        const sortItem = document.createElement('div'); 
+                        sortItem.classList.add('sort-item'); 
+                        sortItem.setAttribute('data-name', itemName);
+                        sortItem.innerHTML = `
+                            <span>${idx+1}. ${itemName}</span>
+                            <span class="sort-handle">⋮⋮</span>
+                        `;
+                        itemsContainer.appendChild(sortItem);
+                    });
+                    
+                    sortContainer.innerHTML = '';
+                    sortContainer.appendChild(itemsContainer);
+                    
+                    const resetBtn = document.createElement('button'); 
+                    resetBtn.innerText = '🔄 إعادة ترتيب عشوائي'; 
+                    resetBtn.classList.add('reset-sort-btn');
+                    resetBtn.onclick = () => {
+                        let shuffled = [...q.items];
+                        for (let i = shuffled.length - 1; i > 0; i--) { 
+                            const j = Math.floor(Math.random()*(i+1)); 
+                            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; 
+                        }
+                        q.userOrder = shuffled.map(i=>i.name);
+                        updateSortUI();
+                        updateProgress();
+                    };
+                    sortContainer.appendChild(resetBtn);
+                    
+                    setupDragAndDrop(sortContainer, q, updateSortUI);
+                };
+                
+                updateSortUI();
+                qDiv.appendChild(sortContainer);
+            }
+            questionsContainer.appendChild(qDiv);
+        });
+        updateProgress();
+    }
+
+    function calculateScore() {
+        let totalScore = 0;
+        for(let q of quizQuestions) {
+            if(q.type === 'mcq') { 
+                if(q.userAnswer === q.correct) totalScore++; 
+            }
+            else if(q.type === 'sort') {
+                if(checkSortOrder(q)) totalScore++;
+            }
+        }
+        return { score: totalScore, total: quizQuestions.length };
+    }
+
+    function startTimer() {
+        if(timerInterval) clearInterval(timerInterval);
+        startTime = Date.now();
+        timerInterval = setInterval(() => {
+            if(!quizActive) return;
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const mins = Math.floor(elapsed / 60);
+            const secs = elapsed % 60;
+            timerDisplay.innerText = `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+        }, 1000);
+    }
+    
+    function stopTimer() {
+        if(timerInterval) clearInterval(timerInterval);
+        if(startTime) return Math.floor((Date.now() - startTime) / 1000);
+        return 0;
+    }
+
+    function exportResults() {
+        if (!verifyPassword("تصدير النتائج")) return;
+        
+        if(studentsResults.length === 0) {
+            showToast("لا توجد نتائج لتصديرها", true);
+            return;
+        }
+        
+        let csvContent = "الاسم,الشعبة,الدرجة,الوقت (ثانية),التاريخ\n";
+        studentsResults.forEach(r => {
+            csvContent += `"${r.name}","${r.section}",${r.score}/${r.total},${r.timeInSeconds},"${r.date}"\n`;
+        });
+        
+        const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.setAttribute("download", `نتائج_الطلاب_${new Date().toISOString().slice(0,19)}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        
+        showToast("✅ تم تصدير النتائج بنجاح!");
+    }
+
+    function saveResultAndFinish() {
+        if(!quizActive) return;
+        quizActive = false;
+        const spentSeconds = stopTimer();
+        const { score, total } = calculateScore();
+        const newRecord = {
+            name: currentStudent.name,
+            section: currentStudent.section,
+            score: score,
+            total: total,
+            timeInSeconds: spentSeconds,
+            date: new Date().toLocaleString('ar-EG')
+        };
+        
+        const existingIndex = studentsResults.findIndex(s => s.name === currentStudent.name && s.section === currentStudent.section);
+        if(existingIndex !== -1) {
+            const old = studentsResults[existingIndex];
+            if(score > old.score || (score === old.score && spentSeconds < old.timeInSeconds)) {
+                studentsResults[existingIndex] = newRecord;
+                showToast("✅ تم تحديث نتيجتك السابقة بنجاح!");
+            } else {
+                showToast("نتيجتك الحالية أقل من السابقة، لم يتم الحفظ.");
+            }
+        } else {
+            studentsResults.push(newRecord);
+            showToast("✅ تم حفظ نتيجتك بنجاح!");
+        }
+        saveStorage();
+
+        let percent = (score/total)*100;
+        let msg = "", emojis = "";
+        if(percent === 100) { msg = "🎉 ممتاز! إجاباتك صحيحة بالكامل 🎉"; emojis = "🌟🌟🌟🌟🌟 👏👏👏"; }
+        else if(percent >= 70) { msg = "👍 جيد جداً! واصل التفوق"; emojis = "⭐⭐⭐ 👏"; }
+        else if(percent >= 50) { msg = "📖 جيد، حاول مراجعة الدرس"; emojis = "⭐ 👍"; }
+        else { msg = "💪 لا تيأس، راجع إجاباتك وحاول مجدداً"; emojis = "📚✨"; }
+        quizFeedbackDiv.innerHTML = `<div class="star-clap">${emojis}</div><div>${msg}</div><div>النتيجة: ${score} من ${total}</div><div>⏱️ وقت الإنجاز: ${Math.floor(spentSeconds/60)}:${(spentSeconds%60).toString().padStart(2,'0')}</div>`;
+        
+        submitQuiz.disabled = true;
+    }
+
+    startBtn.addEventListener('click', () => {
+        const name = document.getElementById('studentName').value.trim();
+        const section = document.getElementById('studentClass').value.trim();
+        if(!name || !section) { 
+            showToast("الرجاء إدخال الاسم والشعبة", true);
+            return; 
+        }
+        currentStudent = { name, section };
+        displayNameSpan.innerText = name;
+        displaySectionSpan.innerText = section;
+        
+        quizQuestions = shuffleQuestionsOptions();
+        
+        quizQuestions.forEach(q => {
+            if (q.type === "sort") {
+                let shuffled = [...q.items];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                q.userOrder = shuffled.map(item => item.name);
+            }
+        });
+        
+        renderQuiz();
+        quizActive = true;
+        submitQuiz.disabled = false;
+        startTimer();
+        mainScreen.classList.add('hidden');
+        quizScreen.classList.remove('hidden');
+        quizFeedbackDiv.innerHTML = '';
+    });
+
+    submitQuiz.addEventListener('click', () => {
+        if(!quizActive) return;
+        saveResultAndFinish();
+    });
+
+    backToMain.addEventListener('click', () => {
+        if(quizActive) {
+            if(confirm("هل تريد الخروج قبل إنهاء النشاط؟ سيتم فقدان الإجابات.")) {
+                quizActive = false;
+                stopTimer();
+                quizScreen.classList.add('hidden');
+                mainScreen.classList.remove('hidden');
+            }
+        } else {
+            quizScreen.classList.add('hidden');
+            mainScreen.classList.remove('hidden');
+        }
+    });
+
+    exportBtn.addEventListener('click', exportResults);
+    
+    clearDataBtn.addEventListener('click', () => {
+        if (!verifyPassword("مسح جميع البيانات")) return;
+        
+        if(confirm("⚠️ هل أنت متأكد من مسح جميع بيانات الطلاب؟ هذا الإجراء لا يمكن التراجع عنه!")) {
+            studentsResults = [];
+            saveStorage();
+            showToast("✅ تم مسح جميع البيانات بنجاح");
+        }
+    });
+
+    teacherBtn.addEventListener('click', () => {
+        if (!verifyPassword("عرض لوحة الترتيب")) return;
+        renderLeaderboard();
+        mainScreen.classList.add('hidden');
+        leaderboardScreen.classList.remove('hidden');
+    });
+
+    function renderLeaderboard() {
+        const container = document.getElementById('leaderboardList');
+        if(studentsResults.length === 0) { 
+            container.innerHTML = "<p style='text-align:center;padding:20px;'>⚠️ لا توجد نتائج مسجلة بعد.</p>"; 
+            return; 
+        }
+        
+        const sorted = [...studentsResults].sort((a,b) => {
+            if(a.score !== b.score) return b.score - a.score;
+            else return a.timeInSeconds - b.timeInSeconds;
+        });
+        
+        let html = `<table><thead><tr><th>#</th><th>الاسم</th><th>الشعبة</th><th>الدرجة</th><th>الوقت</th><th>التاريخ</th><tr></thead><tbody>`;
+        sorted.forEach((s,idx) => {
+            const mins = Math.floor(s.timeInSeconds / 60);
+            const secs = s.timeInSeconds % 60;
+            const medal = idx === 0 ? '🥇 ' : idx === 1 ? '🥈 ' : idx === 2 ? '🥉 ' : '';
+            html += `<tr>
+                          <td>${medal}${idx+1}</td>
+                          <td>${s.name}</td>
+                          <td>${s.section}</td>
+                          <td>${s.score}/${s.total}</td>
+                          <td>${mins}:${secs.toString().padStart(2,'0')}</td>
+                          <td>${s.date}</td>
+                       </tr>`;
+        });
+        html += `</tbody></table>`;
+        container.innerHTML = html;
+    }
+
+    closeLeaderboard.addEventListener('click', () => {
+        leaderboardScreen.classList.add('hidden');
+        mainScreen.classList.remove('hidden');
+    });
+    
+    resetLeaderboardBtn.addEventListener('click', () => {
+        if (!verifyPassword("إعادة تعيين جميع الدرجات")) return;
+        
+        if(confirm("⚠️ هل أنت متأكد من حذف جميع النتائج؟")) {
+            studentsResults = [];
+            saveStorage();
+            renderLeaderboard();
+            showToast("✅ تم حذف جميع النتائج");
+        }
+    });
+
+    loadLogos();
+
+    window.addEventListener('load', () => {
+        mainScreen.classList.remove('hidden');
+        quizScreen.classList.add('hidden');
+        leaderboardScreen.classList.add('hidden');
+    });
+</script>
+</body>
+</html>
